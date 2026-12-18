@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Music Festival Optimization | Ben Bevill</title>
+
+    <meta
+        name="description"
+        content="A mixed-integer optimization model in Python and Gurobi that plans the price, lineup, schedule and staffing of a three-day, five-stage music festival."
+    >
+
+    <link rel="icon" href="favicon.svg?v=8" type="image/svg+xml">
+    <link rel="icon" href="favicon-32.png?v=8" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=8">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Music Festival Optimization | Ben Bevill">
+    <meta property="og:description" content="Python + Gurobi model that picks the ticket price, 69-act lineup and five-stage schedule for a three-day festival, within 1.2% of the best possible.">
+    <meta property="og:url" content="https://ben-bevill05.github.io/festival.html">
+    <meta property="og:image" content="https://ben-bevill05.github.io/images/og-preview.png?v=3">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=9">
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+
+    <header class="site-header">
+    <nav>
+
+        <a href="index.html" class="logo" aria-label="Ben Bevill — home"><img src="logo.svg" alt="Ben Bevill monogram" width="69" height="30"></a>
+
+        <div class="nav-links">
+            <a href="index.html#about">About</a>
+            <a href="index.html#projects">Projects</a>
+            <a href="index.html#experience">Experience</a>
+            <a href="index.html#contact">Contact</a>
+            <a href="Ben_Bevill_Resume.pdf?v=2" class="nav-resume" target="_blank" rel="noopener noreferrer">Resume</a>
+        </div>
+
+    </nav>
+    </header>
+
+
+    <main>
+
+        <!-- PROJECT HERO -->
+
+        <section class="project-hero">
+
+            <a href="index.html#projects" class="back-link">
+                ← Back to Projects
+            </a>
+
+            <p class="eyebrow">
+                DENISON UNIVERSITY · DA 353 PRESCRIPTIVE ANALYTICS · 2026
+            </p>
+
+            <h1>
+                Optimizing a Three-Day Music Festival
+            </h1>
+
+            <p class="project-intro">
+                A mixed-integer optimization model that chooses the ticket
+                price, lineup, stage schedule and staffing for a five-stage
+                festival at Legend Valley in Thornville, Ohio, to give fans
+                the best possible weekend within budget.
+            </p>
+
+            <div class="skills">
+                <span>Python</span>
+                <span>Gurobi</span>
+                <span>Mixed-Integer Programming</span>
+                <span>Regression</span>
+                <span>Sensitivity Analysis</span>
+                <span>Data Visualization</span>
+            </div>
+
+            <p class="visual-caption">
+                Team project with Cooper Marrs and Colin MacDonald.
+            </p>
+
+        </section>
+
+
+        <!-- THE QUESTION -->
+
+        <section class="case-section">
+
+            <p class="section-label">
+                01 · THE QUESTION
+            </p>
+
+            <h2>
+                Who should play, when, where, and at what ticket price?
+            </h2>
+
+            <p>
+                We took the role of a festival's booking and operations team
+                planning a new three-day, five-stage festival. The team has to
+                pick a ticket price, decide which of 135 candidate artists to
+                book, place each one on a stage and time slot, and hire enough
+                crews, security and food vendors.
+            </p>
+
+            <p>
+                A simple rule like "book the most popular artists we can
+                afford" breaks down because every decision affects the others.
+                A higher price funds more talent but brings fewer fans. Two
+                great acts at the same time split the crowd. A star in an early
+                slot plays to a half-empty field. With 135 artists and 120
+                stage-time slots there are billions of possible lineups, so we
+                used mixed-integer programming to search them all and prove how
+                close our answer is to the best possible festival.
+            </p>
+
+        </section>
+
+
+        <!-- THE DATA -->
+
+        <section class="case-section">
+
+            <p class="section-label">
+                02 · THE DATA
+            </p>
+
+            <h2>
+                Real data on popularity, availability, taste and price.
+            </h2>
+
+            <p>
+                The candidate pool combined 93 touring artists across five
+                genres with 42 Ohio local acts. Spotify monthly listener counts
+                measured national popularity, a survey of 35 students measured
+                our likely audience's taste, and the setlist.fm API showed
+                which artists were already booked elsewhere that weekend.
+            </p>
+
+            <div class="stat-grid">
+
+                <div class="stat-card">
+                    <h3>135</h3>
+                    <p>Candidate artists</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>35</h3>
+                    <p>Survey responses on 103 artists</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>54</h3>
+                    <p>Real booking fees collected</p>
+                </div>
+
+            </div>
+
+            <p>
+                Artist fees are rarely public, so I collected 54 fees that
+                public universities paid for campus concerts, from student
+                newspapers and public records. I regressed log(fee) on
+                log(Spotify listeners) to estimate a fee for every candidate,
+                then adjusted by genre.
+            </p>
+
+            <div class="project-visual-container">
+
+                <img
+                    src="images/festival_fee_regression.png"
+                    alt="Log-log scatter plot of artist booking fee against Spotify monthly listeners with a fitted line"
+                    class="project-visual"
+                    loading="lazy"
+                >
+
+                <p class="visual-caption">
+                    Booking fee against Spotify listeners on log scales. Doubling
+                    an artist's listeners raises the fee by about 27%. Popularity
+                    explains about half of what an artist charges (R² = 0.46).
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- THE MODEL -->
+
+        <section class="case-section">
+
+            <p class="section-label">
+                03 · THE MODEL
+            </p>
+
+            <h2>
+                A mixed-integer program with 59,186 variables.
+            </h2>
+
+            <p>
+                The model splits fans into five genre groups and tracks which
+                share of each group watches each set. That lets it see when two
+                good sets clash or when an act is wasted on the wrong crowd.
+                It maximizes total fan experience, subject to talent and
+                operations budgets that grow with revenue.
+            </p>
+
+            <div class="stat-grid">
+
+                <div class="stat-card">
+                    <h3>59,186</h3>
+                    <p>Decision variables</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>52,214</h3>
+                    <p>Constraints</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>1.2%</h3>
+                    <p>From the best possible festival</p>
+                </div>
+
+            </div>
+
+            <div class="process-grid">
+
+                <div class="process-step">
+                    <p>01</p>
+                    <h3>Estimate</h3>
+                    <span>
+                        Built fan values, artist fees, a demand curve and an
+                        arrival curve from the survey, Spotify and fee data.
+                    </span>
+                </div>
+
+                <div class="process-step">
+                    <p>02</p>
+                    <h3>Formulate</h3>
+                    <span>
+                        Wrote the booking, stage, crowd, budget and lineup
+                        rules as linear constraints in gurobipy.
+                    </span>
+                </div>
+
+                <div class="process-step">
+                    <p>03</p>
+                    <h3>Linearize</h3>
+                    <span>
+                        Turned price × attendance into five price tiers, using
+                        big-M constraints to switch off the tiers not chosen.
+                    </span>
+                </div>
+
+                <div class="process-step">
+                    <p>04</p>
+                    <h3>Solve</h3>
+                    <span>
+                        Used a three-phase warm start, since a cold solve often
+                        found no valid schedule within the time limit.
+                    </span>
+                </div>
+
+                <div class="process-step">
+                    <p>05</p>
+                    <h3>Test</h3>
+                    <span>
+                        Ran sensitivity analysis on price, each rule, stage
+                        capacity, budgets and the profit trade-off.
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="project-visual-container">
+
+                <img
+                    src="images/festival_points_example.png"
+                    alt="Worked example showing how one set earns experience points from taste, fan value, arrival share and share watching"
+                    class="project-visual"
+                    loading="lazy"
+                >
+
+                <p class="visual-caption">
+                    How one set earns points. The same act is worth far more in
+                    prime time, played to fans of its own genre.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- THE FESTIVAL -->
+
+        <section class="case-section">
+
+            <p class="section-label">
+                04 · THE RECOMMENDED FESTIVAL
+            </p>
+
+            <h2>
+                A $300 pass and a 69-act lineup.
+            </h2>
+
+            <div class="stat-grid">
+
+                <div class="stat-card">
+                    <h3>$300</h3>
+                    <p>Three-day pass</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>69</h3>
+                    <p>Acts booked, 15 from Ohio</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>21,250</h3>
+                    <p>Fans per day</p>
+                </div>
+
+            </div>
+
+            <p>
+                Foo Fighters, sombr and Lil Tecca close the Main Stage at
+                11 pm. Main Stage crowds build each evening to a peak of
+                10,625 at 9:30, about 89% of capacity.
+            </p>
+
+            <p>
+                The model was never told to schedule this way, but clear
+                patterns came out of the trade-offs. The Main Stage opens at
+                6:30 because most fans haven't arrived earlier. Ohio acts take
+                the 5:00 slot every day because they're cheap and must play by
+                then. Genres are spread across stages in each slot, so fans
+                rarely have to choose between two acts they like.
+            </p>
+
+            <div class="project-visual-container">
+
+                <img
+                    src="images/festival_schedule.png"
+                    alt="Full three-day, five-stage festival schedule, color-coded by genre"
+                    class="project-visual"
+                    loading="lazy"
+                >
+
+                <p class="visual-caption">
+                    The full three-day schedule, colored by genre. Lighter
+                    blocks are Ohio local acts.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- FINANCES -->
+
+        <section class="case-section">
+
+            <p class="section-label">
+                05 · THE FINANCES
+            </p>
+
+            <h2>
+                Talent money is the real limit.
+            </h2>
+
+            <div class="stat-grid">
+
+                <div class="stat-card">
+                    <h3>$7.82M</h3>
+                    <p>Total revenue</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>100%</h3>
+                    <p>Of the $3.13M talent budget used</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>69%</h3>
+                    <p>Of the operations budget used</p>
+                </div>
+
+            </div>
+
+            <p>
+                The festival spends its entire talent budget but leaves almost
+                a third of its operations budget unused, so money for artists
+                is the bottleneck.
+            </p>
+
+            <p>
+                The model shows $4.15M left over, but that isn't profit. It only
+                counts costs that depend on its decisions. Using industry
+                budget guides, I estimated that production, site, marketing and
+                insurance costs would bring the festival close to break-even,
+                which fits the industry's reputation for thin margins.
+            </p>
+
+            <div class="project-visual-container">
+
+                <img
+                    src="images/festival_finances.png"
+                    alt="Bar charts of modeled revenue and costs, and implied total festival cost under different talent-share assumptions"
+                    class="project-visual"
+                    loading="lazy"
+                >
+
+                <p class="visual-caption">
+                    Left: what the model counts. Right: the festival's implied
+                    total cost if talent is a typical 25–40% of all costs.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- SENSITIVITY -->
+
+        <section class="case-section">
+
+            <p class="section-label">
+                06 · SENSITIVITY ANALYSIS
+            </p>
+
+            <h2>
+                Testing what the answer depends on.
+            </h2>
+
+            <p>
+                We re-solved the model at every ticket price. The proven upper
+                bounds at $260 and $350 fall below the score our $300 festival
+                already reaches, so no festival at those prices can beat it.
+            </p>
+
+            <div class="project-visual-container">
+
+                <img
+                    src="images/festival_price_sweep.png"
+                    alt="Score found and best possible score at each ticket price from $219 to $400"
+                    class="project-visual"
+                    loading="lazy"
+                >
+
+                <p class="visual-caption">
+                    Score found (dot) and best possible score (bar) at each
+                    price. $300 is provably better than its neighbors.
+                </p>
+
+            </div>
+
+            <p>
+                To price each rule, we removed it, re-solved and measured the
+                points gained. Keeping all five stages busy is by far the most
+                expensive design choice, worth over 90 points per rule. We kept
+                those rules on purpose, because a real festival uses its whole
+                site. Extra talent budget is worth about 16 points per $100K,
+                while extra operations money is worth nothing.
+            </p>
+
+            <div class="project-visual-container">
+
+                <img
+                    src="images/festival_rule_costs.png"
+                    alt="Horizontal bar chart of experience points given up to satisfy each model rule"
+                    class="project-visual"
+                    loading="lazy"
+                >
+
+                <p class="visual-caption">
+                    The price of each rule: experience points the festival gives
+                    up to satisfy it.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- PARETO -->
+
+        <section class="case-section">
+
+            <p class="section-label">
+                07 · EXPERIENCE VS. PROFIT
+            </p>
+
+            <h2>
+                Chasing maximum profit would cost almost half the fan experience.
+            </h2>
+
+            <p>
+                Our objective ignores profit, so we traced the trade-off
+                directly with the epsilon-constraint method: maximize fan
+                experience while requiring at least a given amount of money
+                left over.
+            </p>
+
+            <p class="large-takeaway">
+                The most profitable festival earns only $0.41M more than our
+                plan, but cuts fan experience by 44%.
+            </p>
+
+            <div class="project-visual-container">
+
+                <img
+                    src="images/festival_pareto.png"
+                    alt="Pareto frontier of fan experience score against money left after talent and operations"
+                    class="project-visual"
+                    loading="lazy"
+                >
+
+                <p class="visual-caption">
+                    Each point is the best festival found at a given profit
+                    level. The curve is flat near our plan and steep beyond it.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- MY ROLE -->
+
+        <section class="case-section">
+
+            <p class="section-label">
+                08 · MY ROLE
+            </p>
+
+            <h2>
+                Fees, finances and making the results clear.
+            </h2>
+
+            <p>
+                I collected the booking-fee data and built the fee regression,
+                including the genre adjustments and time-slot pay rates. I
+                developed the financial and operational parts of the model:
+                revenue, budgets, stage costs, crews, security and vendors.
+            </p>
+
+            <p>
+                I also helped analyze the results, built visualizations, and
+                presented the pricing, rule costs, limitations and
+                recommendations in our final presentation.
+            </p>
+
+        </section>
+
+
+        <!-- LIMITATIONS -->
+
+        <section class="case-section">
+
+            <p class="section-label">
+                09 · LIMITATIONS
+            </p>
+
+            <h2>
+                Where the model could be wrong.
+            </h2>
+
+            <p>
+                The fee regression explains only about half of what artists
+                charge, so individual fees could be well off. setlist.fm shows
+                whether an artist is free, not whether they'd accept an offer.
+                The taste matrix, arrival curve and demand curve are our
+                assumptions rather than measurements, and the survey had only
+                35 mostly Denison respondents.
+            </p>
+
+            <p>
+                After the presentation we tested a refined model that limits
+                each artist's crowd to the share of survey respondents who
+                wanted to see them, and guarantees every fan group at least 75%
+                of the average experience. It chose the same $300 price, the
+                same revenue and the same fully used talent budget, which gave
+                us more confidence in the main conclusions.
+            </p>
+
+        </section>
+
+
+        <!-- WHAT I LEARNED -->
+
+        <section class="case-section final-section">
+
+            <p class="section-label">
+                10 · WHAT I LEARNED
+            </p>
+
+            <h2>
+                From "what happened?" to "what should we do?"
+            </h2>
+
+            <p>
+                My other projects describe or predict. This one makes a
+                decision. Building it taught me to turn messy real-world
+                trade-offs into linear constraints, keep a large model solvable,
+                and use sensitivity analysis to explain why the answer is right
+                instead of just reporting it.
+            </p>
+
+            <p>
+                It also showed me how much a model improves by rebuilding it in
+                versions. Each version fixed a weakness the last one's results
+                revealed, and a single realistic rule even helped the solver
+                prove the answer was close to optimal.
+            </p>
+
+            <a
+                href="index.html#projects"
+                class="primary-button"
+            >
+                ← Back to Projects
+            </a>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+
+        <p>
+            © 2026 Ben Bevill
+        </p>
+
+    </footer>
+
+</body>
+
+</html>
